@@ -1,5 +1,8 @@
 # Hunter.io MCP Integration Server
 
+[![Verify](https://github.com/Prakashbishal/hunter-io-mcp-server/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Prakashbishal/hunter-io-mcp-server/actions/workflows/verify.yml)
+[![Coverage: 99.59%](https://img.shields.io/badge/coverage-99.59%25-brightgreen)](https://github.com/Prakashbishal/hunter-io-mcp-server/actions/runs/48682837327)
+
 A local Python server that lets an MCP client search a company domain, find a professional email by name, and verify an email through Hunter's REST API v2. It gives MCP clients three typed operations so they can work with Hunter results without assembling HTTP requests or managing API credentials themselves.
 
 This is an independent stdio integration for local clients. Hunter also offers an [official hosted MCP service](https://hunter.io/api-documentation#mcp-server) with its own tools and authentication options.
@@ -14,12 +17,12 @@ cd hunter-io-mcp-server
 uv sync --locked --no-dev --python 3.12
 ```
 
-The lock and workflow target Python 3.12 and 3.13. The clean local install was verified on Windows with Python 3.12.10. The Windows and Linux CI matrix still needs its first run. The macOS commands below use the same installation path.
+Windows and Linux are verified with Python 3.12 and 3.13. macOS has not been tested.
 
 | Shell | Create local configuration | Run the stdio server |
 |---|---|---|
-| PowerShell | `Copy-Item .env.example .env` | `..venvScriptspython.exe server.py` |
-| Linux/macOS | `cp .env.example .env` | `./.venv/bin/python server.py` |
+| PowerShell | `Copy-Item .env.example .env` | `.\.venv\Scripts\python.exe server.py` |
+| Linux | `cp .env.example .env` | `./.venv/bin/python server.py` |
 
 Set `HUNTER_API_KEY` in the process environment or in the project-local `.env`. An explicitly set environment value takes precedence, including an empty value, which fails startup. The project locates `.env` beside the source independently of the client's working directory. Hunter's documented public test value is `test-api-key`. It returns canned data through the remote API. The [local demo](docs/demo/README.md) uses simulated HTTP responses and runs offline.
 
@@ -39,7 +42,7 @@ For VS Code, add a stdio server to your user MCP configuration. Replace both pat
 }
 ```
 
-On Linux or macOS, use the virtual environment's `.venv/bin/python`. For clients using `mcpServers`, put the same `command` and `args` into that client's server entry. The server waits for JSON-RPC input over stdin. Use the client's tool list to verify the connection.
+On Linux, use the virtual environment's `.venv/bin/python`. For clients using `mcpServers`, put the same `command` and `args` into that client's server entry. The server waits for JSON-RPC input over stdin. Use the client's tool list to verify the connection.
 
 ## Tools
 
@@ -53,12 +56,14 @@ Domains are trimmed and normalized to lowercase IDNA ASCII. Provide a hostname w
 
 Domain Search returns a single page. `total_results` is Hunter's reported total across pages. Omitting `limit` uses Hunter's default. Pagination depends on account access. Finder keeps the original scalar `emails` field for compatibility. A no-match result has `emails: null`. A pending verification is a structured success with `status: "pending"` and `score: null`. Call the tool again later if the result is needed.
 
-Synthetic structured results:
+These structured examples come from a simulated MCP session.
 
 ```json
-{"organization":"Example","total_results":1,"emails":["avery@example.com"]}
-{"first_name":"Avery","last_name":"Example","emails":"avery@example.com","confidence":92}
-{"email":"pending@example.com","status":"pending","score":null}
+[
+  {"organization":"Example","total_results":1,"emails":["avery@example.com"]},
+  {"first_name":"Avery","last_name":"Example","emails":"avery@example.com","confidence":92},
+  {"email":"pending@example.com","status":"pending","score":null}
+]
 ```
 
 ## Errors and security
@@ -82,7 +87,7 @@ uv run --no-sync python scripts/scan_history.py
 uv run --no-sync python -m scripts.demo_client
 ```
 
-GitHub Actions is configured for fresh locked installs, lint and format checks, type and syntax checks, tests with branch coverage, a dependency vulnerability audit, and a full reachable-history scan. Local and CI tests use synthetic credentials and MockTransport in place of paid Hunter requests. See [the verification workflow](.github/workflows/verify.yml).
+GitHub Actions is configured for fresh locked installs, lint and format checks, type and syntax checks, tests with branch coverage, a dependency vulnerability audit, and a full reachable-history scan. Local and CI tests use synthetic credentials and MockTransport in place of paid Hunter requests. The [verified release run](https://github.com/Prakashbishal/hunter-io-mcp-server/actions/runs/48682837327) passed 62 tests on each of the four matrix jobs, with 99.59% combined statement and branch coverage across the application modules. See [the verification workflow](.github/workflows/verify.yml).
 
 ## Troubleshooting and limitations
 
