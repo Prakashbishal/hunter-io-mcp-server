@@ -1,52 +1,93 @@
+"""Local Hunter MCP stdio entry point."""
+
+import logging
+import sys
+from contextlib import contextmanager
+from typing import Iterator
+
+import httpx
 from mcp.server import MCPServer
-from hunter_client import search_domain, find_person_email, verify_email
-from typing import Annotated
-from pydantic import EmailStr, Field, StringConstraints, AfterValidator
+from mcp.server.mcpserver.exceptions import ToolError
+from pydantic import EmailStr
 
-mcp = MCPServer("Hunter-IO-MCP")
+from hunter_client import HunterClient, HunterError
+from schemas import (
+    Domain,
+    DomainSearchRequest,
+    DomainSearchResult,
+    FinderRequest,
+    FinderResult,
+    PageLimit,
+    PageOffset,
+    PersonName,
+    VerifierRequest,
+    VerifierResult,
+)
+from settings import ConfigurationError, Settings
 
-Domain = Annotated[
-    str,
-    Field(
-        min_length=4,
-        max_length=253,
-        pattern=r"^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$"
-    )
-]
-def validate_name(value: str) -> str:
-    if not any(char.isalpha() for char in value):
-        raise ValueError("Name must contain at least one alphabetic character")
-    return value
 
-PersonName = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True,
-        min_length=1,
-        max_length=100
-    ),
-    AfterValidator(validate_name)
-]
+@contextmanager
+def translate_hunter_error() -> Iterator[None]:
+    try:
+        yield
+    except HunterError as exc:
+        raise ToolError(str(exc)) from None
 
-@mcp.tool()
-def find_company_emails(domain: Domain) -> dict:
-    """Find professional email addresses associated with a company domain."""
-    val=search_domain(domain)
-    return val
 
-@mcp.tool()
-def find_person_email_tool(
-    first_name: PersonName,
-    last_name: PersonName,
-    domain: Domain
-) -> dict:
-    """Find a person's professional email using their name and company domain."""
-    return find_person_email(first_name,last_name, domain)
+def create_server(client: HunterClient) -> MCPServer[None]:
+    server: MCPServer[None] = MCPServer("Hunter-IO-MCP")
 
-@mcp.tool()
-def verify_professional_email(email: EmailStr) -> dict:
-    """Check an email address using Hunter.io's Email Verifier."""
-    return verify_email(email)
+    @server.tool()
+    def find_company_emails(
+        domain: Domain, limit: PageLimit | None = None, offset: PageOffset = 0
+    ) -> DomainSearchResult:
+        """Find professional email addresses associated with a company domain."""
+        with translate_hunter_error():
+            return client.search_domain(
+                DomainSearchRequest(domain=domain, limit=limit, offset=offset)
+            )
+
+    @server.tool()
+    def find_person_email_tool(
+        first_name: PersonName, last_name: PersonName, domain: Domain
+    ) -> FinderResult:
+        """Find a person's professional email using their name and company domain."""
+        with translate_hunter_error():
+            return client.find_person_email(
+                FinderRequest(first_name=first_name, last_name=last_name, domain=domain)
+            )
+
+    @server.tool()
+    def verify_professional_email(email: EmailStr) -> VerifierResult:
+        """Check an email address using Hunter's Email Verifier."""
+        with translate_hunter_error():
+            return client.verify_email(VerifierRequest(email=email))
+
+    return server
+
+
+def configure_logging() -> None:
+    logging.basicConfig(level=logging.INFO, stream=sys.stderr)
+    # Transport and SDK traces can include request URLs or raw tool arguments.
+    for namespace in ("httpx", "httpcore", "mcp"):
+        logging.getLogger(namespace).setLevel(logging.CRITICAL + 1)
+
+
+def run_server(settings: Settings, http: httpx.Client) -> None:
+    configure_logging()
+    create_server(HunterClient(settings, http)).run(transport="stdio")
+
+
+def main() -> int:
+    try:
+        settings = Settings.load()
+    except ConfigurationError as exc:
+        print(f"Hunter MCP configuration error: {exc}", file=sys.stderr)
+        return 2
+    with httpx.Client(trust_env=False) as http:
+        run_server(settings, http)
+    return 0
+
 
 if __name__ == "__main__":
-    mcp.run()
+    raise SystemExit(main())
