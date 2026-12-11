@@ -1,0 +1,346 @@
+{
+  "source": "Simulated Hunter responses via HTTPX MockTransport",
+  "messages": [
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "capabilities": {
+          "prompts": {
+            "listChanged": false
+          },
+          "resources": {
+            "listChanged": false,
+            "subscribe": false
+          },
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "protocolVersion": "2025-11-25",
+        "serverInfo": {
+          "name": "Hunter-IO-MCP",
+          "version": ""
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "tools": [
+          {
+            "description": "Find professional email addresses associated with a company domain.",
+            "inputSchema": {
+              "properties": {
+                "domain": {
+                  "maxLength": 253,
+                  "minLength": 4,
+                  "title": "Domain",
+                  "type": "string"
+                },
+                "limit": {
+                  "anyOf": [
+                    {
+                      "maximum": 100,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Limit"
+                },
+                "offset": {
+                  "default": 0,
+                  "minimum": 0,
+                  "title": "Offset",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "domain"
+              ],
+              "type": "object",
+              "title": "find_company_emailsArguments"
+            },
+            "name": "find_company_emails",
+            "outputSchema": {
+              "properties": {
+                "organization": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Organization"
+                },
+                "total_results": {
+                  "title": "Total Results",
+                  "type": "integer"
+                },
+                "emails": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Emails",
+                  "type": "array"
+                }
+              },
+              "required": [
+                "organization",
+                "total_results",
+                "emails"
+              ],
+              "type": "object",
+              "title": "DomainSearchResult"
+            }
+          },
+          {
+            "description": "Find a person's professional email using their name and company domain.",
+            "inputSchema": {
+              "properties": {
+                "first_name": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "title": "First Name",
+                  "type": "string"
+                },
+                "last_name": {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "title": "Last Name",
+                  "type": "string"
+                },
+                "domain": {
+                  "maxLength": 253,
+                  "minLength": 4,
+                  "title": "Domain",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "first_name",
+                "last_name",
+                "domain"
+              ],
+              "type": "object",
+              "title": "find_person_email_toolArguments"
+            },
+            "name": "find_person_email_tool",
+            "outputSchema": {
+              "properties": {
+                "first_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "First Name"
+                },
+                "last_name": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Last Name"
+                },
+                "emails": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Emails"
+                },
+                "confidence": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Confidence"
+                }
+              },
+              "required": [
+                "first_name",
+                "last_name",
+                "emails",
+                "confidence"
+              ],
+              "type": "object",
+              "title": "FinderResult"
+            }
+          },
+          {
+            "description": "Check an email address using Hunter's Email Verifier.",
+            "inputSchema": {
+              "properties": {
+                "email": {
+                  "format": "email",
+                  "title": "Email",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "email"
+              ],
+              "type": "object",
+              "title": "verify_professional_emailArguments"
+            },
+            "name": "verify_professional_email",
+            "outputSchema": {
+              "properties": {
+                "email": {
+                  "title": "Email",
+                  "type": "string"
+                },
+                "status": {
+                  "title": "Status",
+                  "type": "string"
+                },
+                "score": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Score"
+                }
+              },
+              "required": [
+                "email",
+                "status",
+                "score"
+              ],
+              "type": "object",
+              "title": "VerifierResult"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"organization\": \"Example\",\n  \"total_results\": 1,\n  \"emails\": [\n    \"avery@example.com\"\n  ]\n}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "organization": "Example",
+          "total_results": 1,
+          "emails": [
+            "avery@example.com"
+          ]
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"first_name\": \"Avery\",\n  \"last_name\": \"Example\",\n  \"emails\": \"avery@example.com\",\n  \"confidence\": 92\n}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "first_name": "Avery",
+          "last_name": "Example",
+          "emails": "avery@example.com",
+          "confidence": 92
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"email\": \"avery@example.com\",\n  \"status\": \"valid\",\n  \"score\": 98\n}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "email": "avery@example.com",
+          "status": "valid",
+          "score": 98
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"email\": \"pending@example.com\",\n  \"status\": \"pending\",\n  \"score\": null\n}",
+            "type": "text"
+          }
+        ],
+        "isError": false,
+        "structuredContent": {
+          "email": "pending@example.com",
+          "status": "pending",
+          "score": null
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "result": {
+        "content": [
+          {
+            "text": "Error executing tool find_company_emails: 1 validation error for find_company_emailsArguments\ndomain\n  Value error, Enter a hostname such as example.com without a scheme or path. [type=value_error, input_value='https://example.com', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+            "type": "text"
+          }
+        ],
+        "isError": true
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "result": {
+        "content": [
+          {
+            "text": "Error executing tool verify_professional_email: Hunter rejected the API credential.",
+            "type": "text"
+          }
+        ],
+        "isError": true
+      }
+    }
+  ]
+}
