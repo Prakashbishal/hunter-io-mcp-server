@@ -1,0 +1,32 @@
+[project]
+name = "hunter-io-mcp-server"
+version = "0.1.0"
+description = "Local MCP integration for the Hunter REST API"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "email-validator==2.3.0",
+    "httpx==0.28.1",
+    "idna==3.20",
+    "mcp==2.3.0",
+    "pydantic==2.14.1",
+    "python-dotenv==1.2.4",
+]
+
+[dependency-groups]
+test = ["pytest", "pytest-cov"]
+dev = ["mypy", "ruff"]
+audit = ["pip-audit"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.mypy]
+files = ["settings.py", "schemas.py", "hunter_client.py", "server.py"]
+strict = true
+
+[tool.coverage.run]
+patch = ["subprocess"]
