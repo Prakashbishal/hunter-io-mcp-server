@@ -14,3 +14,18 @@ __pycache__/
 
 # Editor settings
 .vscode/
+# Local environment variants
+.env.*
+!.env.example
+.env-*
+.envrc
+
+# Verification output
+.coverage
+coverage.xml
+htmlcov/
+.ruff_cache/
+.dist/
+dist/
+.uv-cache/
+.venv-verification/
